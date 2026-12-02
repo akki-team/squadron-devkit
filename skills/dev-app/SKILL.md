@@ -1,6 +1,6 @@
 ---
 name: dev-app
-description: Launch Squadron's dev app (`pnpm app`) from a checkout or worktree, wait for it, hand it to Quentin or check a change yourself, in the Tauri window or in the browser bench with the mock. Load before running the dev app so Quentin can check a change, or to check it yourself.
+description: Launch Squadron's dev app (`pnpm app`) from a checkout or worktree, wait for it, hand it over or check a change yourself, in the Tauri window or in the browser bench with the mock. Load before running the dev app so the user can check a change, or to check it yourself.
 ---
 
 # Squadron dev app
@@ -38,9 +38,9 @@ timeout 900 sh -c "until grep -qsxz 'SQUADRON_INSTANCE=<name>' \$(pgrep -f 'targ
 
 ## Hand over
 
-As soon as the process appears, tell Quentin it is up, with the instance name so he picks the right window: "Squadron dev · <name>".
+As soon as the process appears, say it is up, with the instance name so the user picks the right window: "Squadron dev · <name>".
 
-Stop the background task with TaskStop before handing back, unless Quentin is still using it. With no task, or the process still alive, kill only this instance's:
+Stop the background task with TaskStop before handing back, unless the user is still using it. With no task, or the process still alive, kill only this instance's:
 
 ```bash
 for p in $(pgrep -f 'target/debug/[s]quadron'); do grep -qsz 'SQUADRON_INSTANCE=<name>' /proc/$p/environ && kill $p; done

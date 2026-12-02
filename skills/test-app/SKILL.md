@@ -1,11 +1,11 @@
 ---
 name: test-app
-description: Test your own change in the Squadron app in a headless dev app you run yourself, out of Quentin's sight (`pnpm app --headless`, `scripts/drive.mjs`). Load after any UI change in the Squadron app, before telling Quentin it works.
+description: Test your own change in the Squadron app in a headless dev app you run yourself, out of the user's sight (`pnpm app --headless`, `scripts/drive.mjs`). Load after any UI change in the Squadron app, before saying it works.
 ---
 
 # Test a Squadron change yourself
 
-After any UI change in the Squadron app, check it here before telling Quentin it works. Ask him only for what a headless app cannot show: real mouse or keyboard feel, HiDPI, Wayland. Debug builds on Linux only (akki-team/squadron#49).
+After any UI change in the Squadron app, check it here before saying it works. Ask the user only for what a headless app cannot show: real mouse or keyboard feel, HiDPI, Wayland. Debug builds on Linux only (akki-team/squadron#49).
 
 ## Launch
 
@@ -62,5 +62,5 @@ Never a bare `pkill -f target/debug/squadron`: it kills every worktree's dev app
 
 ## Pitfalls
 
-- The dev app sees Quentin's real projects: never change their data during a test. No real messages to agents, no card moves on real projects.
-- `xvfb-run: spawn xvfb-run ENOENT`: Xvfb is missing. Ask Quentin before installing it with `run_sudo` (`apt install xvfb`).
+- The dev app sees the user's real projects: never change their data during a test. No real messages to agents, no card moves on real projects.
+- `xvfb-run: spawn xvfb-run ENOENT`: Xvfb is missing. Ask before installing it with `run_sudo` (`apt install xvfb`).
