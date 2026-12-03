@@ -23,6 +23,7 @@ Mistakes already made, not to repeat:
 - Copper on an ordinary action: copper signals what is waiting for the user. The main button is light (`.btn-primary`, `--text` on `--ink`, 700).
 - Status ring redrawn by hand instead of `StatusIcon`.
 - Outline as a `border`: it is `box-shadow: inset 0 0 0 1px …`, except zone separators.
+- Action drawn as a link: bare text (no background, outline or icon) or a row of links at the foot of a block reads as a link. An action is a real button (`.btn-primary`, `.btn-secondary`, `.btn-ghost`, `.btn-icon`, or a filled or outlined 4px-radius button, with an icon when there is room) and sits on the object it acts on. Links are only for navigation to a URL or a file.
 
 ## In an extension
 
@@ -42,5 +43,6 @@ Mistakes already made, not to repeat:
 - Variants stacked one under the other on the same page, the current state first, each titled, same data, each at real width.
 - Interactive: the controls of the mockup work (segments, switches, menus, fields, buttons that move or reveal things) with a small inline script in the artifact, so the user can try each variant. Html blocks in the conversation have no script: use an artifact as soon as a mockup needs interaction.
 - Pitfall: interactive means every control in every variant, the current state included. Never disable clicks (`pointer-events: none`) on part of the mockup. Before showing it, scroll to the bottom and click one control per variant.
+- Before showing it, check that no action is drawn as a link: every action is a button on the object it acts on.
 - Mockup text in English.
 - Show, wait for the choice, redo. Integrate or commit nothing before an explicit order.

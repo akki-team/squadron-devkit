@@ -5,7 +5,7 @@ This repo is part of Squadron (the app or one of its extensions). These rules ap
 - Languages: replies to the user in French. Code, identifiers, prompts sent to Claude, commit messages and `CHANGELOG.md` in English.
 - Translatable interface: every visible string has an `en` and an `fr` version (French uses « vous », « » with U+202F inside, U+00A0 before `:`). In the app: keys in `src/lib/i18n/en` + `fr`. In an extension: `{ "en": …, "fr": … }` in `extension.json`, and `CHANGELOG.fr.md` next to `CHANGELOG.md`.
 - No comments in code, except a trap that cannot be deduced from the code, in one line.
-- Design: before any mockup, artifact, ```html block or style change, load the `squadron-devkit:design` skill.
+- Design: before any mockup, artifact, ```html block or style change, load the `squadron-devkit:design` skill. An action is a button, never a link.
 - Mockups: during a design back-and-forth, commit nothing and integrate nothing. "Let's go with B" = redo mockup B; write code only on an explicit order ("integrate it", "do it").
 - Branches: always work on a branch, in a worktree under `.claude/worktrees/<branch>` of the project (add `.claude/worktrees/` to `.gitignore` if missing), never on `main`. Call `set_worktree` right after creating it; remove the worktree once merged.
 - Commits: a finished and verified task (tests, rendering) is committed on its branch without waiting. One-line English message describing the result for the user. Never `Co-Authored-By` nor any "Generated with" mention. Pushing the branch is allowed.
