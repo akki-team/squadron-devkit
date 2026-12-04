@@ -11,4 +11,17 @@ Claude Code plugin shared by the Squadron repos and its extensions.
 
 ## Installation
 
-Enable it per project from Squadron.
+In Squadron, open **Settings → Plugins → Add a plugin**:
+
+1. Under **Marketplaces**, enter `Jgrasp/claude-marketplace` and click **Add**.
+2. Under **From the catalog**, find `squadron-devkit` and click **Install**.
+3. Pick the Squadron projects where it is active, then confirm.
+
+Agents already open pick it up when they restart.
+
+Without Squadron:
+
+```bash
+claude plugin marketplace add Jgrasp/claude-marketplace
+claude plugin install squadron-devkit@jgrasp-marketplace
+```
