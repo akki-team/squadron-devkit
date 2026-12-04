@@ -13,7 +13,7 @@ Claude Code plugin shared by the Squadron repos and its extensions.
 
 In Squadron, open **Settings → Plugins → Add a plugin**:
 
-1. Under **Marketplaces**, enter `Jgrasp/claude-marketplace` and click **Add**.
+1. Under **Marketplaces**, enter `akki-team/squadron-marketplace` and click **Add**.
 2. Under **From the catalog**, find `squadron-devkit` and click **Install**.
 3. Pick the Squadron projects where it is active, then confirm.
 
@@ -22,6 +22,6 @@ Agents already open pick it up when they restart.
 Without Squadron:
 
 ```bash
-claude plugin marketplace add Jgrasp/claude-marketplace
-claude plugin install squadron-devkit@jgrasp-marketplace
+claude plugin marketplace add akki-team/squadron-marketplace
+claude plugin install squadron-devkit@squadron
 ```
