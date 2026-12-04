@@ -1,6 +1,6 @@
 ---
 name: extension
-description: Create, change, test or publish a Squadron extension (extension.json, Rust logic in WASM, panels, tools for agents, secrets, accounts, skills, publishing to the squadron-extensions registry). Load as soon as you touch a repo with an extension.json or want to create one.
+description: Create, change, test or publish a Squadron extension (extension.json, Rust logic in WASM, panels, tools for agents, secrets, accounts, skills, publishing to the squadron-extensions registry). Load as soon as you touch a repo with an extension.json or want to create one. Not for Claude Code plugins (.claude-plugin/plugin.json).
 ---
 
 # Squadron extension
