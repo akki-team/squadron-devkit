@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util'
 const USAGE = 'usage: node check-artifact.mjs <artifact folder | file.html> [--repo <squadron checkout>] [--widths 680,1280] [--out <dir>]'
 const HEIGHT = 900
 const MAX_CLICKS = 300
+const TILE = 700
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const cleanups = []
 
@@ -276,12 +277,12 @@ function inPage() {
         }
       }
 
-      const shape = (e, depth = 0) => (depth > 3 ? '' : `${e.tagName}${[...e.classList].filter((c) => !STATE.test(c)).sort().join('.')}(${[...e.children].filter(shown).map((c) => shape(c, depth + 1)).join(',')})`)
+      const shape = (e, depth = 0) => (depth > 3 ? '' : `${e.tagName}${[...e.classList].filter((c) => !STATE.test(c)).sort().join('.')}(${[...e.children].filter((c) => shown(c) && getComputedStyle(c).display !== 'inline').map((c) => shape(c, depth + 1)).join(',')})`)
       for (const parent of [document.body, ...all]) {
         const groups = new Map()
         for (const c of [...parent.children].filter(shown)) {
           const first = [...c.classList].find((x) => !STATE.test(x))
-          if (first) groups.set(`${c.tagName}.${first}`, [...(groups.get(`${c.tagName}.${first}`) ?? []), c])
+          if (first && !/^(P|BUTTON|A|LABEL|INPUT|SELECT|TEXTAREA|SPAN|STRONG|EM|CODE)$/.test(c.tagName)) groups.set(`${c.tagName}.${first}`, [...(groups.get(`${c.tagName}.${first}`) ?? []), c])
         }
         for (const [name, rows] of groups) {
           if (rows.length < 3) continue
@@ -386,8 +387,8 @@ async function main() {
 
   const findings = new Map()
   let phase = ''
-  const record = (level, kind, where = '', detail = '', width = '') => {
-    const id = `${level}|${kind}|${where.replace(/:nth-child\(\d+\)|"[^"]*"/g, '')}|${detail.replace(/\d+px|"[^"]*"/g, '')}`
+  const record = (level, kind, where = '', detail = '', width = '', grouped = false) => {
+    const id = grouped ? `${level}|${kind}` : `${level}|${kind}|${where.replace(/:nth-child\(\d+\)|"[^"]*"/g, '')}|${detail.replace(/\d+px|"[^"]*"/g, '')}`
     const f = findings.get(id) ?? { level, kind, where, detail, count: 0, widths: new Set() }
     f.count++
     if (width) f.widths.add(width)
@@ -445,14 +446,20 @@ async function main() {
     const audit = await call('audit')
     if (!audit.sandboxed) fail('harness error: localStorage is reachable, the sandbox is not applied')
     for (const f of audit.found) record(f.level, f.kind, f.where, f.detail, `${width}px`)
-    const tiles = audit.variants.length ? audit.variants : Array.from({ length: Math.ceil(audit.height / 1200) }, (_, n) => ({ title: `page ${n + 1}`, x: 0, y: n * 1200, w: audit.width, h: Math.min(1200, audit.height - n * 1200) }))
+    const tiles = audit.variants.length ? audit.variants : [{ title: 'page', x: 0, y: 0, w: audit.width, h: audit.height }]
     for (const [n, v] of tiles.entries()) {
       const x = Math.max(0, v.x - 8)
-      const y = Math.max(0, v.y - 8)
-      const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x, y, width: Math.min(v.w + 16, audit.width - x), height: v.h + 16, scale: 1 } })
-      const file = path.join(out, `${width}-${n + 1}-${v.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'variant'}.png`)
-      fs.writeFileSync(file, Buffer.from(data, 'base64'))
-      shots.push(file)
+      const top = Math.max(0, v.y - 8)
+      const bottom = Math.min(audit.height, v.y + v.h + 8)
+      const parts = Math.ceil((bottom - top) / TILE)
+      const name = `${width}-${n + 1}-${v.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'variant'}`
+      for (let k = 0; k < parts; k++) {
+        const y = top + k * TILE
+        const { data } = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x, y, width: Math.min(v.w + 16, audit.width - x), height: Math.min(TILE, bottom - y), scale: 1 } })
+        const file = path.join(out, `${name}${parts > 1 ? `-part${k + 1}` : ''}.png`)
+        fs.writeFileSync(file, Buffer.from(data, 'base64'))
+        shots.push(file)
+      }
     }
     if (i > 0) continue
 
@@ -470,8 +477,8 @@ async function main() {
       clicked++
       const r = await click(info)
       if (!r) continue
-      if (r.rebuilt) record('error', 'click replaces the control itself (DOM rebuilt with innerHTML): the page blinks, loses scroll, focus and transitions; update the elements in place', info.what)
-      else if (r.removed >= 25) record('warning', `click removes ${r.removed} elements: rebuilt instead of updated in place?`, info.what)
+      if (r.rebuilt) record('error', 'click replaces the control itself (DOM rebuilt with innerHTML): the page blinks, loses scroll, focus and transitions; update the elements in place', info.what, '', '', true)
+      else if (r.removed >= 25) record('warning', 'click removes many elements: rebuilt instead of updated in place?', info.what, '', '', true)
       if (r.scrollReset) record('error', 'click resets the scroll position', info.what)
       if (!r.changed && !info.select && !info.active) retry.push(info.key)
     }
