@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<link rel="stylesheet" href="/__squadron/theme.css">
+<style>
+  html, body { height: 100%; overflow: hidden !important; }
+  .narrow { width: 64px; background: var(--surface-2); white-space: nowrap; }
+  .clip { width: 80px; overflow: hidden; white-space: nowrap; background: var(--surface-2); padding: 0 6px; }
+  .tight { display: inline-block; background: var(--surface-3); padding: 0; }
+  .row { display: flex; gap: 8px; padding: 6px 10px; background: var(--surface-1); margin: 4px 0; }
+  .glyph { width: 40px; height: 20px; background: #6b4a2b; }
+  .tall { height: 2000px; }
+</style>
+</head>
+<body>
+<section data-variant="A — Broken">
+  <div class="narrow">Default project · Where new tickets land</div>
+  <div class="clip">Extensions 5 and more text</div>
+  <span class="tight">Sprint 4</span>
+  <div class="list">
+    <div class="row"><span>Squadron</span></div>
+    <div class="row"><span>Overview</span></div>
+    <div class="row"><span>Sprint</span></div>
+    <div class="row"><div class="glyph"></div></div>
+  </div>
+  <button id="dead" class="btn-secondary">Does nothing</button>
+  <a class="act">Remove</a>
+  <div id="seg"></div>
+  <button style="pointer-events:none" class="btn-ghost">Frozen</button>
+  <button id="store" class="btn-ghost">Save prefs</button>
+</section>
+<div class="tall"></div>
+<script>
+  let on = 0
+  const seg = document.getElementById('seg')
+  const draw = () => { seg.innerHTML = `<button class="btn-ghost" onclick="on = 1 - on; draw()">${on ? 'On' : 'Off'}</button>` }
+  draw()
+  document.getElementById('store').onclick = () => localStorage.setItem('x', '1')
+</script>
+</body>
+</html>

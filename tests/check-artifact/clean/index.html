@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+<link rel="stylesheet" href="/__squadron/theme.css">
+<style>
+  .stage { background: var(--bg-main); padding: 16px; max-width: 520px; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 6px; background: var(--surface-1); margin-bottom: 6px; }
+  .row .name { flex: 1; min-width: 0; }
+  .seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 4px; background: var(--surface-2); }
+  .seg button { padding: 3px 10px; border: 0; border-radius: 3px; background: none; color: var(--text-muted); font: inherit; cursor: pointer; }
+  .seg button.on { background: var(--surface-4); color: var(--text); }
+  .more { display: none; margin-top: 8px; }
+  .more.open { display: block; }
+</style>
+</head>
+<body>
+<section data-variant="A — Current" class="stage">
+  <h3>Display</h3>
+  <div class="row"><span class="name">Squadron</span><div class="seg"><button class="on">Tab</button><button>Menu</button></div></div>
+  <div class="row"><span class="name">Overview</span><div class="seg"><button class="on">Tab</button><button>Menu</button></div></div>
+  <div class="row"><span class="name">Sprint</span><div class="seg"><button class="on">Tab</button><button>Menu</button></div></div>
+  <button class="btn btn-secondary" id="toggle">Show more</button>
+  <p class="more" id="more">More settings would go here.</p>
+</section>
+<script>
+  for (const seg of document.querySelectorAll('.seg')) seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button')
+    if (!b) return
+    for (const x of seg.children) x.classList.toggle('on', x === b)
+  })
+  document.getElementById('toggle').onclick = () => document.getElementById('more').classList.toggle('open')
+</script>
+</body>
+</html>
