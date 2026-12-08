@@ -36,13 +36,36 @@ Mistakes already made, not to repeat:
 
 ## Mockups
 
-- **```html block in the conversation**: gets the app's tokens and fonts, not its classes; no network or script. Copy the class rules from `app.css`.
+- **```html block in the conversation**: gets the app's tokens and fonts, not its classes; no network or script. Copy the class rules from `app.css`. Keep it static; as soon as it needs a control, make an artifact.
 - **Artifact** (`$SQUADRON_ARTIFACTS`): `<link rel="stylesheet" href="/__squadron/theme.css">` gives all of `app.css`. Do not copy the tokens. For an extension panel, use only the guaranteed variables above.
-- Pitfall: app CSS loaded after `/__squadron/theme.css` (a copy of `app.css` rules, a dump of the dev app's stylesheets) brings back `html, body { height: 100%; overflow: hidden }` and the page no longer scrolls. Load nothing of the app after theme.css, or end with `html, body { height: auto !important; overflow: auto !important }`.
-- At real size (conversation at 740px, widths from "Layout" in `DESIGN.md`).
-- Variants stacked one under the other on the same page, the current state first, each titled, same data, each at real width.
-- Interactive: the controls of the mockup work (segments, switches, menus, fields, buttons that move or reveal things) with a small inline script in the artifact, so the user can try each variant. Html blocks in the conversation have no script: use an artifact as soon as a mockup needs interaction.
-- Pitfall: interactive means every control in every variant, the current state included. Never disable clicks (`pointer-events: none`) on part of the mockup. Before showing it, scroll to the bottom and click one control per variant.
-- Before showing it, check that no action is drawn as a link: every action is a button on the object it acts on.
+- Pitfall: app CSS copied into the page (a copy of `app.css` rules, a dump of the dev app's stylesheets) brings back `#app { height: 100% }`, `100vh` wrappers or `!important` overrides with `overflow: hidden`, and the page no longer scrolls. Copy nothing of the app's CSS: theme.css has it all.
+- At real size (conversation at 740px, widths from "Layout" in `DESIGN.md`). The panel opens at 680px: the mockup must hold there too.
+- Variants stacked one under the other on the same page, the current state first, each titled, same data, each at real width, each in an element with `data-variant="A — Current"` (the check crops one screenshot per variant).
+- Interactive: every control of every variant works (segments, switches, menus, fields, buttons that move or reveal things), the current state included, with a small inline script. Never `pointer-events: none` on part of the mockup.
 - Mockup text in English.
 - Show, wait for the choice, redo. Integrate or commit nothing before an explicit order.
+
+### Content
+
+- Draw only what exists in the app: its components, its classes, its tokens, icons copied from `src/lib/Icon.svelte`. Never an invented illustration, a mini drawing of another zone, a placeholder rectangle. Something the app lacks is built from existing pieces.
+- Never a fixed `width` or `height` on a box that holds text: it sizes to its content (`min-width: 0`, padding). Truncate (`text-overflow: ellipsis`) only where the real component does.
+- A box with a fill or an outline gives its text horizontal padding, never text against its edge.
+- The rows of a list share one structure: same columns, same kind of element in each column. Never one row with text, the next with an icon, the next with an empty block.
+- Content plausible for each object: labels, options and values fit that row's object. Never copy one object's options onto another (a "Default project" option on an extension that has no project).
+- An action is a button on the object it acts on, never a link.
+- Script: build the DOM once, then update it in place (`classList`, `textContent`, `hidden`, `value`). Never rebuild with `innerHTML` on a click: the page blinks, scroll, focus and transitions reset.
+- The panel is a sandboxed iframe: `localStorage`, `sessionStorage`, cookies and the clipboard throw, network and popups are blocked. State lives in script variables.
+- Draft outside `$SQUADRON_ARTIFACTS` (`/tmp/mockups/<name>/`): the panel reloads on every file saved there. Copy the folder in once it passes the check.
+
+### Check before showing (mandatory)
+
+Every artifact, first version and every revision, before saying anything to the user:
+
+1. Run the check, shipped next to this skill (the "Base directory" printed when the skill loads):
+   ```bash
+   timeout 300 node <base directory>/check-artifact.mjs /tmp/mockups/<name>
+   ```
+   It serves the artifact as the panel does (theme.css built from `src/app.css` of the git toplevel, or of `--repo <squadron checkout>` / `$SQUADRON_REPO` outside the app repo), in a sandboxed headless Chrome at 680px and 1280px (`--widths` to change). It clicks every control and reports JS errors, dead or covered controls, DOM rebuilt by a click, clipped or overflowing text, text touching its box, a page that does not scroll, theme.css not applied, links used as actions, empty filled blocks, rows not alike.
+2. Fix every `✗` and run it again until it exits 0. Fix every `!` too, unless it is intended and you can say why.
+3. Open every screenshot it lists with Read (one per variant and width, at 2x, cut in 700px parts). Never judge from a downscaled full page. On each one check what the script cannot: nothing invented, rows alike, content plausible for each object, nothing cut off at 680px.
+4. Copy it in one go, `cp -r /tmp/mockups/<name> "$SQUADRON_ARTIFACTS/"` (a revision overwrites the same folder), then show it. Never show an artifact that has not passed, never hand the user a defect you can fix.
