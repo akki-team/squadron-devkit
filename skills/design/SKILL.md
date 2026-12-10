@@ -54,6 +54,7 @@ Mistakes already made, not to repeat:
 - The rows of a list share one structure: same columns, same kind of element in each column. Never one row with text, the next with an icon, the next with an empty block.
 - Content plausible for each object: labels, options and values fit that row's object. Never copy one object's options onto another (a "Default project" option on an extension that has no project).
 - An action is a button on the object it acts on, never a link.
+- Scripts in `<script type="module">`, handlers attached with `addEventListener` (an `onclick="…"` attribute does not see module names). In a classic `<script>`, a top-level `const top`, `location`, `document` or `window` collides with a `window` global: the whole script never runs and the page stays blank.
 - Script: build the DOM once, then update it in place (`classList`, `textContent`, `hidden`, `value`). Never rebuild with `innerHTML` on a click: the page blinks, scroll, focus and transitions reset.
 - The panel is a sandboxed iframe: `localStorage`, `sessionStorage`, cookies and the clipboard throw, network and popups are blocked. State lives in script variables.
 - Draft outside `$SQUADRON_ARTIFACTS` (`/tmp/mockups/<name>/`): the panel reloads on every file saved there. Copy the folder in once it passes the check.

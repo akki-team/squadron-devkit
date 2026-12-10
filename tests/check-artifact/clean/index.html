@@ -22,7 +22,7 @@
   <button class="btn btn-secondary" id="toggle">Show more</button>
   <p class="more" id="more">More settings would go here.</p>
 </section>
-<script>
+<script type="module">
   for (const seg of document.querySelectorAll('.seg')) seg.addEventListener('click', (e) => {
     const b = e.target.closest('button')
     if (!b) return
