@@ -16,6 +16,7 @@ timeout 60 pnpm app --check
 ```
 
 `can launch now, …` (exit 0): launch. `would wait, …` (exit 1, pnpm adds an `ELIFECYCLE` line that here means nothing else): do other work first and check again, rather than hold a background task that waits.
+
 Then launch from the same worktree, with the Bash tool's `run_in_background: true`. Never `&`, `nohup` or `( … &)`: without a background task, TaskStop has nothing to stop.
 
 ```bash
