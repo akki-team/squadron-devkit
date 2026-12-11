@@ -9,14 +9,13 @@ After any UI change in the Squadron app, check it here before saying it works. A
 
 ## Launch
 
-Headless apps share a few slots and need free memory (akki-team/squadron#277): `pnpm app --headless` waits until both are there. First ask, from the worktree, without launching:
+Headless apps share a few slots and need free memory (akki-team/squadron#277): `pnpm app --headless` waits until both are there. First, if the worktree's `scripts/app.mjs` has `--check` (an older one ignores it and launches a visible app), ask without launching:
 
 ```bash
 timeout 60 pnpm app --check
 ```
 
-`can launch now, …` (exit 0): launch. `would wait, …` (exit 1, pnpm adds an `ELIFECYCLE` line that here means nothing else): do other work first and check again, rather than hold a background task that waits. A worktree whose `scripts/app.mjs` has no `--check` predates the queue: skip this step, there it would launch a visible app.
-
+`can launch now, …` (exit 0): launch. `would wait, …` (exit 1, pnpm adds an `ELIFECYCLE` line that here means nothing else): do other work first and check again, rather than hold a background task that waits.
 Then launch from the same worktree, with the Bash tool's `run_in_background: true`. Never `&`, `nohup` or `( … &)`: without a background task, TaskStop has nothing to stop.
 
 ```bash
@@ -29,7 +28,7 @@ timeout 3600 pnpm app --headless > /tmp/squadron-<instance>.log 2>&1
 timeout 900 sh -c "until grep -qsxz 'SQUADRON_INSTANCE=<instance>' \$(pgrep -f 'target/debug/[s]quadron' | sed 's|.*|/proc/&/environ|') /dev/null || grep -q ELIFECYCLE /tmp/squadron-<instance>.log; do sleep 2; done"
 ```
 
-`ELIFECYCLE`: the launch failed, read the log. The wait ending with neither the process nor `ELIFECYCLE`: run `tail -n 1` on the log. `… waiting, …` means it is still queued (`--check` does not reserve a slot, another agent may have taken it): run the same wait again. If that line says `0/<n> headless apps running`, only memory is short and nothing will free it: tell the user instead.
+`ELIFECYCLE`: the launch failed, read the log. The wait ending with neither the process nor `ELIFECYCLE`: run `tail -n 1` on the log. `… waiting, …` means it is still queued: run the same wait again. If that line says `0/<n> headless apps running`, only memory is short and nothing will free it: tell the user instead.
 
 ## Drive
 
